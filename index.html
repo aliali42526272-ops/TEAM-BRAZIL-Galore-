@@ -565,14 +565,14 @@
             </span>
             <span data-i18n="profileLikesMaintenanceBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-200 border border-rose-400/40">
               قيد الصيانة • مقفل
-        <div class="rounded-xl bg-rose-500/10 border border-rose-400/35 p-3 text-[11px] font-bold text-rose-200 leading-relaxed space-y-1.5">
-          <div data-i18n="profileLikesMaintenanceNotice">
+            </span>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-rose-500/10 border border-rose-400/35 p-3 text-[11px] font-bold text-rose-200 leading-relaxed">
+          <span data-i18n="profileLikesMaintenanceNotice">
             هذا القسم مقفل حالياً وقيد الصيانة (BETA). الإرسال متوقف مؤقتاً حتى انتهاء التحديث.
-          </div>
-          <div id="profileLikesErrorAlert" role="alert" data-i18n="profileLikesServerErrorMsg"
-            class="rounded-lg bg-rose-950/80 border border-rose-400/50 px-2.5 py-2 text-[11px] font-extrabold text-rose-100">
-            تم قطع الاتصال بالسرفر يرجا التحلي بالصبر الانتهاء من صيانه السرفر
-          </div>
+          </span>
         </div>
 
         <fieldset disabled class="space-y-2.5 opacity-55 select-none pointer-events-none">
@@ -1087,11 +1087,6 @@
                 class="field-input w-full px-4 py-3 rounded-xl text-sm font-semibold" />
             </div>
 
-            <div id="gloryBotServerAlert" role="alert" data-i18n="profileLikesServerErrorMsg"
-              class="rounded-xl bg-rose-950/75 border border-rose-400/45 px-3.5 py-2.5 text-xs font-extrabold text-rose-200">
-              تم قطع الاتصال بالسرفر يرجا التحلي بالصبر الانتهاء من صيانه السرفر
-            </div>
-
             <div class="pt-2 flex flex-col sm:flex-row gap-3">
               <button type="submit" id="sendWhatsAppSubmitBtn" disabled
                 class="btn-primary-theme flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
@@ -1428,7 +1423,6 @@
         drawerProfileLikesDesc: "أدخل آيدي الحساب (UID) وعدد الإعجابات المطلوبة لإرسال طلب بوتات الإعجاب للملف الشخصي مباشرة.",
         profileLikesMaintenanceBadge: "قيد الصيانة • مقفل",
         profileLikesMaintenanceNotice: "هذا القسم مقفل حالياً وقيد الصيانة (BETA). الإرسال متوقف مؤقتاً حتى انتهاء التحديث.",
-        profileLikesServerErrorMsg: "تم قطع الاتصال بالسرفر يرجا التحلي بالصبر الانتهاء من صيانه السرفر",
         profileLikesUidLabel: "آيدي الملف الشخصي (Player UID)",
         profileLikesCountLabel: "عدد الإعجابات المطلوبة",
         profileLikesSendBtn: "مقفل • قيد الصيانة (BETA)",
@@ -1436,7 +1430,7 @@
         msgProfileUid: "آيدي الملف الشخصي",
         msgProfileLikesCount: "عدد الإعجابات",
         toastMissingUid: "يرجى إدخال آيدي الملف الشخصي (UID) أولاً",
-        toastProfileLikesLocked: "تم قطع الاتصال بالسرفر يرجا التحلي بالصبر الانتهاء من صيانه السرفر",
+        toastProfileLikesLocked: "بوتات الإعجاب مقفلة حالياً وقيد الصيانة (BETA)",
         toastProfileLikesSent: "تم تجهيز طلب إعجابات الملف الشخصي وإرساله للبوت",
         splashAria: "دليل استخدام الموقع",
         splashSkipBtn: "تخطي الشرح",
@@ -1587,7 +1581,6 @@
         drawerProfileLikesDesc: "Enter the Player UID and desired likes count to dispatch a profile likes bot request directly.",
         profileLikesMaintenanceBadge: "MAINTENANCE • LOCKED",
         profileLikesMaintenanceNotice: "This section is currently locked under maintenance (BETA). Dispatching is temporarily paused.",
-        profileLikesServerErrorMsg: "تم قطع الاتصال بالسرفر يرجا التحلي بالصبر الانتهاء من صيانه السرفر",
         profileLikesUidLabel: "Profile UID",
         profileLikesCountLabel: "Likes Count",
         profileLikesSendBtn: "LOCKED • MAINTENANCE (BETA)",
@@ -1595,7 +1588,7 @@
         msgProfileUid: "Profile UID",
         msgProfileLikesCount: "Likes Count",
         toastMissingUid: "Please enter the Profile UID first",
-        toastProfileLikesLocked: "تم قطع الاتصال بالسرفر يرجا التحلي بالصبر الانتهاء من صيانه السرفر",
+        toastProfileLikesLocked: "Profile Likes Bots are currently locked under maintenance (BETA)",
         toastProfileLikesSent: "Profile likes bot request dispatched to WhatsApp",
         splashAria: "Platform Usage Guide",
         splashSkipBtn: "Skip Guide",
@@ -3307,11 +3300,7 @@
     }
 
     function dispatchProfileLikesToBot() {
-      const errBox = document.getElementById("profileLikesErrorAlert");
-      if (errBox) {
-        errBox.textContent = t("profileLikesServerErrorMsg");
-      }
-      showToast(t("profileLikesServerErrorMsg"));
+      showToast(t("toastProfileLikesLocked"));
       return;
     }
 
