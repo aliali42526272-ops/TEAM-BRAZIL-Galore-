@@ -7,9 +7,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
+    // Configure Tailwind font families for bilingual UI and monospace telemetry
     tailwind.config = {
       theme: {
         extend: {
@@ -24,6 +25,7 @@
   </script>
 
   <style>
+    /* Theme CSS Custom Properties (Hacker District default) */
     :root {
       --bg-base: #020805;
       --text-primary: #dcfce7;
@@ -161,6 +163,7 @@
       animation: floatEmblem 3.8s ease-in-out infinite;
     }
 
+    /* Full-bleed background canvas, radial vignette, and CRT scanlines */
     #bgCanvas {
       position: fixed;
       inset: 0;
@@ -195,6 +198,7 @@
       transition: opacity 0.35s ease;
     }
 
+    /* Glassmorphic command surface cards with HUD corner ticks */
     .surface-card {
       position: relative;
       background: var(--card-bg);
@@ -255,16 +259,22 @@
       background: var(--btn-grad);
       color: var(--btn-text);
       box-shadow: var(--btn-shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
     }
 
-    .btn-primary-theme:hover {
+    .btn-primary-theme:hover:not(:disabled) {
       transform: translateY(-1px);
       filter: brightness(1.06);
     }
 
-    .btn-primary-theme:active {
+    .btn-primary-theme:active:not(:disabled) {
       transform: translateY(0) scale(0.99);
+    }
+
+    .btn-primary-theme:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
     .theme-accent-text {
@@ -279,6 +289,7 @@
       color: var(--text-muted);
     }
 
+    /* Onboarding splash overlay */
     #splashOverlay {
       position: fixed;
       inset: 0;
@@ -298,6 +309,7 @@
       pointer-events: none;
     }
 
+    /* Side navigation drawer */
     #drawerBackdrop {
       position: fixed;
       inset: 0;
@@ -367,6 +379,7 @@
       border-radius: 999px;
     }
 
+    /* Toast banner */
     #toastBanner {
       position: fixed;
       bottom: 20px;
@@ -539,10 +552,68 @@
           </svg>
         </button>
       </div>
+
+      <!-- New Drawer Section: بوتات الاعجاب بي الملف الشخصي (Profile Likes Bots) -->
+      <div id="drawerProfileLikesSection" class="pt-4 border-t border-white/15 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span data-i18n="drawerProfileLikesTitle" class="text-xs font-extrabold theme-accent-text">
+            بوتات الاعجاب بي الملف الشخصي
+          </span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/40">
+              BETA
+            </span>
+            <span data-i18n="profileLikesMaintenanceBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-200 border border-rose-400/40">
+              قيد الصيانة • مقفل
+            </span>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-rose-500/10 border border-rose-400/35 p-3 text-[11px] font-bold text-rose-200 leading-relaxed">
+          <span data-i18n="profileLikesMaintenanceNotice">
+            هذا القسم مقفل حالياً وقيد الصيانة (BETA). الإرسال متوقف مؤقتاً حتى انتهاء التحديث.
+          </span>
+        </div>
+
+        <fieldset disabled class="space-y-2.5 opacity-55 select-none pointer-events-none">
+          <div>
+            <label for="profileLikesUidInput" data-i18n="profileLikesUidLabel" class="block text-[11px] font-extrabold theme-muted-text mb-1">
+              آيدي الملف الشخصي (Player UID)
+            </label>
+            <input type="text" id="profileLikesUidInput" dir="ltr" placeholder="123456789"
+              oninput="updateProfileLikesPreview()"
+              class="field-input w-full px-3 py-2 rounded-xl text-xs font-mono text-left" />
+          </div>
+
+          <div>
+            <label for="profileLikesCountSelect" data-i18n="profileLikesCountLabel" class="block text-[11px] font-extrabold theme-muted-text mb-1">
+              عدد الإعجابات المطلوبة
+            </label>
+            <select id="profileLikesCountSelect" onchange="updateProfileLikesPreview()"
+              class="field-input w-full px-3 py-2 rounded-xl text-xs font-bold">
+              <option value="50 Likes">50 Likes</option>
+              <option value="100 Likes" selected>100 Likes</option>
+              <option value="200 Likes">200 Likes</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <pre id="profileLikesPreviewBox"
+          class="whitespace-pre-wrap break-words rounded-xl bg-black/55 border border-white/15 p-3 text-[11px] leading-relaxed font-sans opacity-60"></pre>
+
+        <button type="button" id="profileLikesSendBtn" disabled onclick="dispatchProfileLikesToBot()"
+          class="btn-primary-theme w-full py-2.5 px-4 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span data-i18n="profileLikesSendBtn">مقفل • قيد الصيانة (BETA)</span>
+        </button>
+      </div>
     </div>
 
     <div class="pt-5 mt-6 border-t border-white/15 text-center">
-      <p data-i18n="drawerFooterMode" class="text-[11px] font-mono theme-muted-text">TEAM BRAZEL GALORE V1</p>
+      <p data-i18n="drawerFooterMode" class="text-[11px] font-mono theme-muted-text">TEAM BRAZEL GALORE V1 // TEAM BRAZIL</p>
     </div>
   </aside>
 
@@ -552,7 +623,7 @@
       <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-white/15">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-current theme-accent-text"></span>
-          <span class="text-[11px] font-mono font-extrabold tracking-wider theme-accent-text">TEAM BRAZEL GALORE V1</span>
+          <span class="text-[11px] font-mono font-extrabold tracking-wider theme-accent-text">TEAM BRAZEL GALORE V1 // TEAM BRAZIL</span>
         </div>
 
         <div class="flex items-center gap-2">
@@ -624,9 +695,9 @@
   </div>
 
   <!-- Main Application Container -->
-  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
     <!-- Top Header -->
-    <header class="surface-card p-4 sm:p-5 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <header class="surface-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex items-center gap-3 sm:gap-4">
         <button type="button" onclick="openDrawer()" data-i18n-aria="openDrawerAria" aria-label="فتح القائمة الجانبية وتبديل الثيمات"
           class="w-12 h-12 shrink-0 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 flex flex-col items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
@@ -640,7 +711,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2 mb-1">
             <span data-i18n="headerBadge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 theme-accent-text">
-              BRAZEL CORE // V1
+              BRAZEL CORE // V1 • TEAM BRAZIL
             </span>
             <span id="activeThemePill" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 theme-muted-text">
               أحياء الهكر
@@ -650,10 +721,10 @@
             </span>
           </div>
           <h1 data-i18n="headerTitle" class="font-mono text-xl sm:text-3xl font-extrabold metallic-title leading-tight">
-            TEAM BRAZEL GALORE V1
+            TEAM BRAZEL GALORE V1 // GLORY SQUAD BRIDGE
           </h1>
           <p data-i18n="headerSubtitle" class="text-xs theme-muted-text mt-0.5">
-            إعداد طلبات الكلان والربط المباشر ببوت الواتساب مع حفظ مستقل لكل قائد
+            إعداد طلبات الكلان والاسكواد والربط المباشر ببوت واتساب مع حفظ مستقل لكل قائد وتحقق متابعة قناة TEAM BRAZIL
           </p>
         </div>
       </div>
@@ -703,7 +774,7 @@
       <div class="surface-card p-6 sm:p-8">
         <div class="flex flex-col items-center text-center mb-6">
           <div id="authEmblemMount" class="w-20 h-20 rounded-2xl bg-black/55 border border-white/20 flex items-center justify-center mb-4"></div>
-          <div class="text-[11px] font-mono tracking-widest uppercase theme-accent-text mb-1">TEAM BRAZEL GALORE V1</div>
+          <div class="text-[11px] font-mono tracking-widest uppercase theme-accent-text mb-1">TEAM BRAZEL GALORE V1 // TEAM BRAZIL</div>
           <h2 data-i18n="authTitle" class="font-mono text-2xl font-extrabold metallic-title">تسجيل دخول القائد</h2>
           <p data-i18n="authDesc" class="text-xs sm:text-sm theme-muted-text mt-1">
             أدخل اسمك ورقم هاتفك لفتح ملفك المحفوظ أو إنشاء ملف جديد تلقائياً في ذاكرة المتصفح.
@@ -756,6 +827,55 @@
         <div id="recentCommandersBox" class="hidden mt-6 pt-5 border-t border-white/15">
           <div data-i18n="recentProfilesTitle" class="text-xs font-extrabold theme-muted-text mb-2.5">القادة المحفوظون على هذا المتصفح</div>
           <div id="recentCommandersList" class="space-y-2 max-h-40 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Main Screen Mandatory 15s TEAM BRAZIL Channel Follow Mission -->
+        <div id="mainScreenChannelMission" class="mt-6 pt-5 border-t border-white/15 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="mainMissionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span data-i18n="mainMissionTitle" class="text-xs font-extrabold">مهمة قناة TEAM BRAZIL (15 ثانية)</span>
+            </div>
+            <span id="mainMissionBadge" class="text-[11px] font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 theme-secondary-text">
+              15s REMAINING
+            </span>
+          </div>
+
+          <p data-i18n="mainMissionDesc" class="text-[11px] sm:text-xs theme-muted-text leading-relaxed">
+            تابع قناة TEAM BRAZIL على واتساب وابدأ عدّاد الـ 15 ثانية مباشرة من الشاشة الرئيسية.
+          </p>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <a id="mainScreenChannelLink"
+               href="https://whatsapp.com/channel/0029VbBnLG6DTk"
+               target="_blank"
+               rel="noopener noreferrer"
+               onclick="markChannelOpenedAndStartTimer()"
+               class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4 theme-accent-text shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+              <span data-i18n="channelFollowLinkLabel">متابعة قناة TEAM BRAZIL على واتساب</span>
+            </a>
+
+            <div class="flex items-center gap-2">
+              <button type="button"
+                      id="mainStartTimerBtn"
+                      onclick="handleStartTimerClick()"
+                      class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-extrabold transition cursor-pointer">
+                <span data-i18n="channelStartTimerBtn">بدء عدّاد 15 ثانية</span>
+              </button>
+              <span class="font-mono text-xs font-extrabold px-3 py-2 rounded-xl bg-black/55 border border-white/15 theme-accent-text">
+                <span id="mainMissionSeconds">15</span>s
+              </span>
+            </div>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div id="mainMissionBar" class="h-full w-0 rounded-full transition-all duration-300" style="background: var(--btn-grad);"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -843,12 +963,65 @@
         </div>
       </section>
 
+      <!-- Mandatory 15-Second TEAM BRAZIL Channel Verification Gate -->
+      <section id="channelVerificationGate" class="surface-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-white/15">
+          <div class="flex items-center gap-2.5">
+            <span id="channelGateDot" class="w-3 h-3 rounded-full bg-amber-400"></span>
+            <h2 data-i18n="channelGateTitle" class="font-mono text-base sm:text-lg font-extrabold metallic-title">
+              مهمة متابعة قناة TEAM BRAZIL الإلزامية (15 ثانية)
+            </h2>
+          </div>
+
+          <span id="channelGateBadge" class="text-[11px] font-mono font-extrabold px-3 py-1 rounded-full bg-white/10 border border-white/20 theme-secondary-text">
+            15s REMAINING
+          </span>
+        </div>
+
+        <p data-i18n="channelGateDesc" class="text-xs sm:text-sm theme-muted-text leading-relaxed">
+          يجب فتح ومتابعة قناة TEAM BRAZIL على واتساب أولاً، ثم إتمام عدّاد الـ 15 ثانية لفتح إرسال الاسكواد إلى البوت.
+        </p>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <a id="teamBrazilChannelLink"
+             href="https://whatsapp.com/channel/0029VbBnLG6DTk"
+             target="_blank"
+             rel="noopener noreferrer"
+             onclick="markChannelOpenedAndStartTimer()"
+             class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4 theme-accent-text shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            <span data-i18n="channelFollowLinkLabel">متابعة قناة TEAM BRAZIL على واتساب</span>
+          </a>
+
+          <div class="flex items-center gap-3">
+            <button type="button"
+                    id="startChannelTimerBtn"
+                    onclick="handleStartTimerClick()"
+                    class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs sm:text-sm font-extrabold transition cursor-pointer">
+              <span data-i18n="channelStartTimerBtn">بدء عدّاد 15 ثانية</span>
+            </button>
+
+            <div class="font-mono text-sm font-extrabold px-3.5 py-2.5 rounded-2xl bg-black/55 border border-white/15 theme-accent-text min-w-[76px] text-center">
+              <span id="channelCountdownSeconds">15</span>s
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="channelCountdownBar" class="h-full w-0 rounded-full transition-all duration-300" style="background: var(--btn-grad);"></div>
+        </div>
+      </section>
+
       <!-- Form & Live Message Preview -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 surface-card p-5 sm:p-6">
           <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/15">
             <div>
-              <h2 data-i18n="orderFormTitle" class="font-mono text-lg sm:text-xl font-extrabold metallic-title">إعداد طلب الكلان للبوت</h2>
+              <h2 data-i18n="orderFormTitle" class="font-mono text-lg sm:text-xl font-extrabold metallic-title">إعداد طلب الكلان والاسكواد للبوت</h2>
               <p data-i18n="orderFormSubtitle" class="text-xs theme-muted-text mt-0.5">أدخل بيانات الكلان لتوليد الرسالة وإرسالها مباشرة إلى واتساب</p>
             </div>
             <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 theme-accent-text">
@@ -905,14 +1078,23 @@
               </div>
             </div>
 
+            <div>
+              <label for="orderNotesInput" data-i18n="notesLabel" class="block text-xs font-extrabold theme-muted-text mb-1.5">
+                ملاحظات إضافية (اختياري)
+              </label>
+              <input type="text" id="orderNotesInput" data-i18n-placeholder="notesPlaceholder" placeholder="مثال: موعد الجلوري أو تفاصيل إضافية..."
+                oninput="syncDraftAndPreview()"
+                class="field-input w-full px-4 py-3 rounded-xl text-sm font-semibold" />
+            </div>
+
             <div class="pt-2 flex flex-col sm:flex-row gap-3">
-              <button type="submit"
+              <button type="submit" id="sendWhatsAppSubmitBtn" disabled
                 class="btn-primary-theme flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="22" y1="2" x2="11" y2="13" />
                   <polygon points="22 2 15 22 11 13 2 9 22 2" />
                 </svg>
-                <span data-i18n="sendWhatsAppBtn">إرسال الطلب إلى بوت واتساب</span>
+                <span id="sendWhatsAppBtnLabel" data-i18n="sendWhatsAppBtn">إرسال الطلب إلى بوت واتساب</span>
               </button>
 
               <button type="button" onclick="saveOrderOnly()"
@@ -1001,6 +1183,16 @@
         </div>
       </section>
     </main>
+
+    <!-- Bilingual Arabic & English 2026 Copyright Footer -->
+    <footer class="surface-card p-4 sm:p-5 text-center space-y-1">
+      <p data-i18n="copyrightAr" class="text-xs sm:text-sm font-extrabold">
+        جميع الحقوق محفوظة © 2026 TEAM BRAZIL / TEAM BRAZEL GALORE V1 — منصة إرسال طلبات الاسكواد والجلوري.
+      </p>
+      <p dir="ltr" class="text-[11px] sm:text-xs font-mono theme-muted-text">
+        Copyright © 2026 TEAM BRAZIL / TEAM BRAZEL GALORE V1. All rights reserved.
+      </p>
+    </footer>
   </div>
 
   <!-- VIP Unlimited Payment Modal (InstaPay, Bank Card, Middle East Wallets) -->
@@ -1153,11 +1345,13 @@
 
   <script>
     /* =====================================================================
-       1. CONSTANTS, ENCRYPTED ENDPOINT, BILINGUAL DICTIONARY & STORAGE
+       1. CONSTANTS, DECODED ENDPOINT, BILINGUAL DICTIONARY & STORAGE
        ===================================================================== */
     const ENCODED_BOT_TARGET = "MjAxMjgwNzgxMjMw";
     const DAILY_FREE_LIMIT = 1;
     const WINDOW_24H_MS = 24 * 60 * 60 * 1000;
+    const CHANNEL_FOLLOW_DURATION_SEC = 15;
+    const TEAM_BRAZIL_CHANNEL_URL = "https://whatsapp.com/channel/0029VbBnLG6DTk";
 
     const STORAGE_KEYS = {
       PROFILES: "BRAZEL_V1_PROFILES",
@@ -1224,15 +1418,28 @@
         drawerReplaySplash: "دليل الاستخدام وشاشة البداية",
         drawerSwitchUser: "تغيير القائد (الاسم ورقم الهاتف)",
         drawerRecoverState: "إصلاح الحالة واستعادة آمنة",
-        drawerFooterMode: "TEAM BRAZEL GALORE V1",
+        drawerFooterMode: "TEAM BRAZEL GALORE V1 // TEAM BRAZIL",
+        drawerProfileLikesTitle: "بوتات الاعجاب بي الملف الشخصي",
+        drawerProfileLikesDesc: "أدخل آيدي الحساب (UID) وعدد الإعجابات المطلوبة لإرسال طلب بوتات الإعجاب للملف الشخصي مباشرة.",
+        profileLikesMaintenanceBadge: "قيد الصيانة • مقفل",
+        profileLikesMaintenanceNotice: "هذا القسم مقفل حالياً وقيد الصيانة (BETA). الإرسال متوقف مؤقتاً حتى انتهاء التحديث.",
+        profileLikesUidLabel: "آيدي الملف الشخصي (Player UID)",
+        profileLikesCountLabel: "عدد الإعجابات المطلوبة",
+        profileLikesSendBtn: "مقفل • قيد الصيانة (BETA)",
+        msgProfileLikesHeader: "TEAM BRAZEL GALORE V1 - طلب بوتات إعجاب الملف الشخصي (BETA)",
+        msgProfileUid: "آيدي الملف الشخصي",
+        msgProfileLikesCount: "عدد الإعجابات",
+        toastMissingUid: "يرجى إدخال آيدي الملف الشخصي (UID) أولاً",
+        toastProfileLikesLocked: "بوتات الإعجاب مقفلة حالياً وقيد الصيانة (BETA)",
+        toastProfileLikesSent: "تم تجهيز طلب إعجابات الملف الشخصي وإرساله للبوت",
         splashAria: "دليل استخدام الموقع",
         splashSkipBtn: "تخطي الشرح",
         tutorialPrevBtn: "السابق",
         tutorialNextBtn: "التالي",
         tutorialStartBtn: "ابدأ استخدام النظام الآن",
-        headerBadge: "BRAZEL CORE // V1",
-        headerTitle: "TEAM BRAZEL GALORE V1",
-        headerSubtitle: "إعداد طلبات الكلان والربط المباشر ببوت الواتساب مع حفظ مستقل لكل قائد",
+        headerBadge: "BRAZEL CORE // V1 • TEAM BRAZIL",
+        headerTitle: "TEAM BRAZEL GALORE V1 // GLORY SQUAD BRIDGE",
+        headerSubtitle: "إعداد طلبات الكلان والاسكواد والربط المباشر ببوت واتساب مع حفظ مستقل لكل قائد وتحقق متابعة قناة TEAM BRAZIL",
         headerSplashBtn: "شرح الاستخدام",
         headerLogoutBtn: "خروج",
         authTitle: "تسجيل دخول القائد",
@@ -1271,7 +1478,17 @@
         toastEnterTxRef: "يرجى إدخال رقم العملية أو مرجع التحويل أولاً",
         toastInvalidCard: "يرجى إدخال بيانات البطاقة البنكية بشكل صحيح",
         toastVipActivated: "تم تفعيل باقة VIP المفتوحة وإرسال التأكيد للبوت",
-        orderFormTitle: "إعداد طلب الكلان للبوت",
+        mainMissionTitle: "مهمة قناة TEAM BRAZIL (15 ثانية)",
+        mainMissionDesc: "تابع قناة TEAM BRAZIL على واتساب وابدأ عدّاد الـ 15 ثانية مباشرة من الشاشة الرئيسية.",
+        channelGateTitle: "مهمة متابعة قناة TEAM BRAZIL الإلزامية (15 ثانية)",
+        channelGateDesc: "افتح قناة TEAM BRAZIL على واتساب وتابع القناة، وسيعمل عدّاد الـ 15 ثانية تلقائياً لفتح إرسال الاسكواد إلى البوت.",
+        channelFollowLinkLabel: "متابعة قناة TEAM BRAZIL على واتساب",
+        channelStartTimerBtn: "بدء عدّاد 15 ثانية",
+        channelGateUnlockedBadge: "VERIFIED // UNLOCKED",
+        channelMustFollowFirstMsg: "يجب فتح ومتابعة قناة TEAM BRAZIL على واتساب أولاً قبل بدء العدّاد أو إرسال الرسالة للبوت.",
+        channelGateLockedMsg: "يجب متابعة قناة TEAM BRAZIL وإتمام عدّاد الـ 15 ثانية أولاً قبل إرسال الرسالة إلى البوت.",
+        channelGateStartedMsg: "تم فتح القناة؛ بدأ عدّاد التحقق من المتابعة لمدة 15 ثانية...",
+        channelGateDoneMsg: "تم إتمام متابعة القناة (15s) بنجاح. يمكنك الآن إرسال الرسالة إلى البوت.",
         orderFormSubtitle: "أدخل بيانات الكلان لتوليد الرسالة وإرسالها مباشرة إلى واتساب",
         guildNameLabel: "اسم الكلان",
         guildNamePlaceholder: "مثال: فرسان الظل",
@@ -1286,6 +1503,8 @@
         bots2: "2 بوت",
         bots4: "4 بوتات (أسكواد كامل)",
         bots8: "8 بوتات (أسكوادان)",
+        notesLabel: "ملاحظات إضافية (اختياري)",
+        notesPlaceholder: "مثال: موعد الجلوري أو تفاصيل إضافية...",
         sendWhatsAppBtn: "إرسال الطلب إلى بوت واتساب",
         saveOnlyBtn: "حفظ في السجل",
         previewTitle: "معاينة الرسالة المنسقة",
@@ -1304,7 +1523,8 @@
         logsSubtitle: "توثيق عمليات الدخول والحفظ والإرسال",
         clearLogsBtn: "مسح السجل",
         emptyLogsText: "No activity entries yet.",
-        msgHeader: "TEAM BRAZEL GALORE V1 - طلب تفعيل جلوري الكلان",
+        copyrightAr: "جميع الحقوق محفوظة © 2026 TEAM BRAZIL / TEAM BRAZEL GALORE V1 — منصة إرسال طلبات الاسكواد والجلوري.",
+        msgHeader: "TEAM BRAZEL GALORE V1 // TEAM BRAZIL - طلب تفعيل جلوري الكلان",
         msgRef: "الرمز المرجعي",
         msgCommander: "اسم القائد",
         msgPhone: "رقم الهاتف",
@@ -1312,6 +1532,9 @@
         msgGuildId: "آيدي الكلان",
         msgRegion: "السيرفر",
         msgBots: "عدد البوتات",
+        msgNotes: "ملاحظات",
+        msgChannelVerified: "تحقق القناة",
+        msgChannelVerifiedVal: "مكتمل (15s TEAM BRAZIL)",
         msgUnspecified: "غير محدد",
         toastThemeApplied: "تم تفعيل ثيم: ",
         toastLangApplied: "تم التبديل إلى اللغة العربية (RTL)",
@@ -1353,15 +1576,28 @@
         drawerReplaySplash: "Interactive Usage Guide & Splash",
         drawerSwitchUser: "Switch Commander (Name & Phone)",
         drawerRecoverState: "Safe State Recovery",
-        drawerFooterMode: "TEAM BRAZEL GALORE V1",
+        drawerFooterMode: "TEAM BRAZEL GALORE V1 // TEAM BRAZIL",
+        drawerProfileLikesTitle: "Profile Likes Bots",
+        drawerProfileLikesDesc: "Enter the Player UID and desired likes count to dispatch a profile likes bot request directly.",
+        profileLikesMaintenanceBadge: "MAINTENANCE • LOCKED",
+        profileLikesMaintenanceNotice: "This section is currently locked under maintenance (BETA). Dispatching is temporarily paused.",
+        profileLikesUidLabel: "Profile UID",
+        profileLikesCountLabel: "Likes Count",
+        profileLikesSendBtn: "LOCKED • MAINTENANCE (BETA)",
+        msgProfileLikesHeader: "TEAM BRAZEL GALORE V1 - PROFILE LIKES BOT REQUEST (BETA)",
+        msgProfileUid: "Profile UID",
+        msgProfileLikesCount: "Likes Count",
+        toastMissingUid: "Please enter the Profile UID first",
+        toastProfileLikesLocked: "Profile Likes Bots are currently locked under maintenance (BETA)",
+        toastProfileLikesSent: "Profile likes bot request dispatched to WhatsApp",
         splashAria: "Platform Usage Guide",
         splashSkipBtn: "Skip Guide",
         tutorialPrevBtn: "Previous",
         tutorialNextBtn: "Next",
         tutorialStartBtn: "Launch Command Center",
-        headerBadge: "BRAZEL CORE // V1",
-        headerTitle: "TEAM BRAZEL GALORE V1",
-        headerSubtitle: "Guild request builder and direct WhatsApp bot bridge with isolated per-commander storage",
+        headerBadge: "BRAZEL CORE // V1 • TEAM BRAZIL",
+        headerTitle: "TEAM BRAZEL GALORE V1 // GLORY SQUAD BRIDGE",
+        headerSubtitle: "Guild & squad request builder with direct WhatsApp bot bridge, isolated per-commander storage, and 15s TEAM BRAZIL channel verification",
         headerSplashBtn: "GUIDE",
         headerLogoutBtn: "LOGOUT",
         authTitle: "COMMANDER SIGN IN",
@@ -1400,7 +1636,17 @@
         toastEnterTxRef: "Please enter the transaction reference or transfer ID first",
         toastInvalidCard: "Please enter valid bank card details first",
         toastVipActivated: "VIP Unlimited activated and confirmation dispatched to bot",
-        orderFormTitle: "GUILD REQUEST BUILDER",
+        mainMissionTitle: "TEAM BRAZIL CHANNEL MISSION (15 SECONDS)",
+        mainMissionDesc: "Follow the TEAM BRAZIL WhatsApp channel and run the 15-second timer right from the main screen.",
+        channelGateTitle: "MANDATORY TEAM BRAZIL CHANNEL FOLLOW (15 SECONDS)",
+        channelGateDesc: "Open the TEAM BRAZIL WhatsApp channel and follow it; the 15-second countdown automatically unlocks squad bot dispatch.",
+        channelFollowLinkLabel: "Follow TEAM BRAZIL Channel on WhatsApp",
+        channelStartTimerBtn: "Start 15s Timer",
+        channelGateUnlockedBadge: "VERIFIED // UNLOCKED",
+        channelMustFollowFirstMsg: "You must open and follow the TEAM BRAZIL WhatsApp channel first before starting the timer or sending to the bot.",
+        channelGateLockedMsg: "Please follow the TEAM BRAZIL channel and complete the 15-second timer before sending to the bot.",
+        channelGateStartedMsg: "Channel opened; 15-second follow verification timer started...",
+        channelGateDoneMsg: "15-second channel follow verified. You can now send your message to the bot.",
         orderFormSubtitle: "Configure guild details to generate and dispatch your payload to WhatsApp",
         guildNameLabel: "GUILD NAME",
         guildNamePlaceholder: "Example: Shadow Knights",
@@ -1415,6 +1661,8 @@
         bots2: "2 Bots",
         bots4: "4 Bots (Full Squad)",
         bots8: "8 Bots (Dual Squad)",
+        notesLabel: "ADDITIONAL NOTES (OPTIONAL)",
+        notesPlaceholder: "Example: Glory schedule or extra notes...",
         sendWhatsAppBtn: "SEND TO WHATSAPP BOT",
         saveOnlyBtn: "SAVE TO VAULT",
         previewTitle: "FORMATTED MESSAGE PREVIEW",
@@ -1433,7 +1681,8 @@
         logsSubtitle: "Session, storage, and dispatch telemetry",
         clearLogsBtn: "CLEAR LOGS",
         emptyLogsText: "No activity entries yet.",
-        msgHeader: "TEAM BRAZEL GALORE V1 - GUILD GLORY REQUEST",
+        copyrightAr: "جميع الحقوق محفوظة © 2026 TEAM BRAZIL / TEAM BRAZEL GALORE V1 — منصة إرسال طلبات الاسكواد والجلوري.",
+        msgHeader: "TEAM BRAZEL GALORE V1 // TEAM BRAZIL - GUILD GLORY REQUEST",
         msgRef: "Reference Code",
         msgCommander: "Commander Name",
         msgPhone: "Phone Number",
@@ -1441,6 +1690,9 @@
         msgGuildId: "Guild ID",
         msgRegion: "Server Region",
         msgBots: "Squad Bots",
+        msgNotes: "Notes",
+        msgChannelVerified: "Channel Follow",
+        msgChannelVerifiedVal: "Verified (15s TEAM BRAZIL)",
         msgUnspecified: "Unspecified",
         toastThemeApplied: "Theme active: ",
         toastLangApplied: "Switched to English (LTR)",
@@ -1493,11 +1745,11 @@
         </svg>`
       },
       {
-        titleAr: "3. تجهيز الطلب وإرساله لبوت الواتساب",
-        descAr: "اكتب اسم الكلان وآيدي الكلان واختر السيرفر وعدد البوتات، وستظهر لك معاينة حية للرسالة المنسقة برمز مرجعي فريد. بضغطة واحدة يتم توجيهك لمحادثة البوت لإرسال الطلب فوراً.",
+        titleAr: "3. متابعة قناة TEAM BRAZIL (15s) وإرسال الطلب",
+        descAr: "افتح قناة TEAM BRAZIL على واتساب وأكمل عدّاد الـ 15 ثانية لفتح زر الإرسال، ثم اكتب اسم الكلان وآيدي الكلان واختر السيرفر وعدد البوتات لتوليد رسالة منسقة برمز مرجعي وإرسالها للبوت.",
         tipAr: "نصيحة: يمكنك نسخ الرسالة المنسقة أو إعادة إرسال أي طلب سابق من سجل طلبات القائد بضغطة زر.",
-        titleEn: "3. Build Guild Payload & Dispatch to Bot",
-        descEn: "Enter your Guild Name, Guild ID, Server Region, and Bot Count to preview the formatted dispatch message with a unique reference code, then launch directly to the WhatsApp bot.",
+        titleEn: "3. Follow TEAM BRAZIL (15s) & Dispatch to Bot",
+        descEn: "Open the TEAM BRAZIL WhatsApp channel and complete the 15-second verification timer to unlock dispatch, then enter your Guild Name, Guild ID, Region, and Bot Count to send.",
         tipEn: "Tip: Copy payloads anytime or re-dispatch past orders from your saved history in one click.",
         svg: `<svg class="w-12 h-12" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <polygon points="96,24 24,56 54,66 64,96 96,24" stroke="#00ff88" stroke-width="2.4" fill="rgba(0,255,136,0.1)" stroke-linejoin="round" />
@@ -1520,6 +1772,7 @@
       }
     ];
 
+    // Safe localStorage wrapper with in-memory fallback for restricted iframes
     const memoryFallbackStore = new Map();
 
     function safeStorageRead(key, fallbackValue = null) {
@@ -1595,13 +1848,20 @@
     let currentTutorialStep = 0;
     let activePaymentTab = "instapay";
 
+    // 15-second mandatory channel follow timer state
+    let channelSecondsRemaining = CHANNEL_FOLLOW_DURATION_SEC;
+    let channelFollowTimerId = null;
+    let channelOpenedAndFollowed = false;
+    let channelFollowVerified = false;
+
     function createDefaultVault() {
       return {
         draft: {
           guildName: "",
           guildId: "",
           region: "BD",
-          botCount: "4"
+          botCount: "4",
+          notes: ""
         },
         orders: [],
         logs: [],
@@ -1622,7 +1882,8 @@
           guildName: String(d.guildName || ""),
           guildId: String(d.guildId || ""),
           region: ["BD", "IND", "ME", "ID", "BR"].includes(d.region) ? d.region : "BD",
-          botCount: ["2", "4", "8"].includes(String(d.botCount)) ? String(d.botCount) : "4"
+          botCount: ["2", "4", "8"].includes(String(d.botCount)) ? String(d.botCount) : "4",
+          notes: String(d.notes || "")
         },
         orders: Array.isArray(raw.orders) ? raw.orders : [],
         logs: Array.isArray(raw.logs) ? raw.logs : [],
@@ -1768,6 +2029,8 @@
       updateMessagePreview();
       updateKpiMetrics();
       updateQuotaDisplay();
+      syncChannelGateUi();
+      updateProfileLikesPreview();
     }
 
     function selectLanguage(langCode, silent = false) {
@@ -2359,22 +2622,94 @@
       const gId = document.getElementById("guildIdInput");
       const reg = document.getElementById("regionSelect");
       const bots = document.getElementById("botCountSelect");
+      const notes = document.getElementById("orderNotesInput");
 
       if (gName) gName.value = commanderVault.draft.guildName;
       if (gId) gId.value = commanderVault.draft.guildId;
       if (reg) reg.value = commanderVault.draft.region;
       if (bots) bots.value = commanderVault.draft.botCount;
+      if (notes) notes.value = commanderVault.draft.notes;
 
       updateMessagePreview();
       renderOrdersList();
       renderLogsList();
       updateKpiMetrics();
       updateQuotaDisplay();
+      syncChannelGateUi();
     }
 
     /* =====================================================================
-       7. DAILY 24H QUOTA (STRICTLY 1 SQUAD) & VIP PAYMENT MODAL
+       7. MANDATORY 15s CHANNEL GATE, 24H QUOTA & VIP PAYMENT MODAL
        ===================================================================== */
+    function syncChannelGateUi() {
+      const secEl = document.getElementById("channelCountdownSeconds");
+      const barEl = document.getElementById("channelCountdownBar");
+      const badgeEl = document.getElementById("channelGateBadge");
+      const dotEl = document.getElementById("channelGateDot");
+      const submitBtn = document.getElementById("sendWhatsAppSubmitBtn");
+
+      const mainSecEl = document.getElementById("mainMissionSeconds");
+      const mainBarEl = document.getElementById("mainMissionBar");
+      const mainBadgeEl = document.getElementById("mainMissionBadge");
+      const mainDotEl = document.getElementById("mainMissionDot");
+
+      const elapsed = CHANNEL_FOLLOW_DURATION_SEC - channelSecondsRemaining;
+      const pct = Math.min(100, Math.round((elapsed / CHANNEL_FOLLOW_DURATION_SEC) * 100));
+
+      if (secEl) secEl.textContent = String(channelSecondsRemaining);
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (mainSecEl) mainSecEl.textContent = String(channelSecondsRemaining);
+      if (mainBarEl) mainBarEl.style.width = `${pct}%`;
+
+      if (channelFollowVerified) {
+        if (badgeEl) badgeEl.textContent = t("channelGateUnlockedBadge");
+        if (dotEl) dotEl.className = "w-3 h-3 rounded-full bg-emerald-400";
+        if (mainBadgeEl) mainBadgeEl.textContent = t("channelGateUnlockedBadge");
+        if (mainDotEl) mainDotEl.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+        if (submitBtn) submitBtn.disabled = false;
+      } else {
+        if (badgeEl) badgeEl.textContent = `${channelSecondsRemaining}s REMAINING`;
+        if (dotEl) dotEl.className = "w-3 h-3 rounded-full bg-amber-400";
+        if (mainBadgeEl) mainBadgeEl.textContent = `${channelSecondsRemaining}s REMAINING`;
+        if (mainDotEl) mainDotEl.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+        if (submitBtn) submitBtn.disabled = true;
+      }
+
+      updateMessagePreview();
+    }
+
+    function startChannelFollowCountdown() {
+      if (channelFollowVerified || channelFollowTimerId) return;
+
+      showToast(t("channelGateStartedMsg"));
+      appendLog("CHANNEL GATE -> TEAM BRAZIL opened; 15s verification timer started");
+
+      channelFollowTimerId = window.setInterval(() => {
+        channelSecondsRemaining = Math.max(0, channelSecondsRemaining - 1);
+        if (channelSecondsRemaining === 0) {
+          window.clearInterval(channelFollowTimerId);
+          channelFollowTimerId = null;
+          channelFollowVerified = true;
+          appendLog("CHANNEL GATE -> TEAM BRAZIL 15s follow verified");
+          showToast(t("channelGateDoneMsg"));
+        }
+        syncChannelGateUi();
+      }, 1000);
+    }
+
+    function markChannelOpenedAndStartTimer() {
+      channelOpenedAndFollowed = true;
+      startChannelFollowCountdown();
+    }
+
+    function handleStartTimerClick() {
+      if (!channelOpenedAndFollowed) {
+        showToast(t("channelMustFollowFirstMsg"));
+        return;
+      }
+      startChannelFollowCountdown();
+    }
+
     function getQuotaStatus() {
       const now = Date.now();
       const validTimestamps = (commanderVault.dispatchTimestamps || []).filter(
@@ -2569,7 +2904,8 @@
         guildName: String(document.getElementById("guildNameInput")?.value || "").trim(),
         guildId: String(document.getElementById("guildIdInput")?.value || "").trim(),
         region: String(document.getElementById("regionSelect")?.value || "BD"),
-        botCount: String(document.getElementById("botCountSelect")?.value || "4")
+        botCount: String(document.getElementById("botCountSelect")?.value || "4"),
+        notes: String(document.getElementById("orderNotesInput")?.value || "").trim()
       };
     }
 
@@ -2588,7 +2924,7 @@
       const gName = data.guildName || t("msgUnspecified");
       const gId = data.guildId || t("msgUnspecified");
 
-      return [
+      const lines = [
         t("msgHeader"),
         `${t("msgRef")}: ${ref}`,
         `${t("msgCommander")}: ${cmdName}`,
@@ -2597,7 +2933,17 @@
         `${t("msgGuildId")}: ${gId}`,
         `${t("msgRegion")}: ${data.region}`,
         `${t("msgBots")}: ${data.botCount}`
-      ].join("\n");
+      ];
+
+      if (data.notes) {
+        lines.push(`${t("msgNotes")}: ${data.notes}`);
+      }
+
+      if (channelFollowVerified) {
+        lines.push(`${t("msgChannelVerified")}: ${t("msgChannelVerifiedVal")}`);
+      }
+
+      return lines.join("\n");
     }
 
     function updateMessagePreview() {
@@ -2621,6 +2967,7 @@
         guildId: values.guildId,
         region: values.region,
         botCount: Number(values.botCount) || 4,
+        notes: values.notes || "",
         createdAt: new Date().toLocaleString(activeLang === "ar" ? "ar-EG" : "en-US")
       };
       commanderVault.orders.unshift(entry);
@@ -2645,6 +2992,12 @@
 
     function submitGuildOrderToWhatsApp(event) {
       if (event && event.preventDefault) event.preventDefault();
+
+      if (!channelOpenedAndFollowed || !channelFollowVerified) {
+        showToast(t("channelGateLockedMsg"));
+        return;
+      }
+
       const values = getCurrentDraftValues();
       if (!values.guildName || !values.guildId) {
         showToast(t("toastMissingGuild"));
@@ -2686,6 +3039,11 @@
     }
 
     function resendOrderToWhatsApp(orderId) {
+      if (!channelOpenedAndFollowed || !channelFollowVerified) {
+        showToast(t("channelGateLockedMsg"));
+        return;
+      }
+
       const targetOrder = commanderVault.orders.find((o) => o.id === orderId);
       if (!targetOrder) return;
 
@@ -2754,6 +3112,7 @@
               <div class="text-[11px] theme-muted-text">
                 ${escapeHtml(t("orderBotsLabel"))}: <strong class="font-mono">${Number(order.botCount) || 4}</strong> • ${escapeHtml(t("orderRefLabel"))}: <span class="font-mono">${escapeHtml(order.refCode)}</span> • ${escapeHtml(order.createdAt)}
               </div>
+              ${order.notes ? `<div class="text-[11px] opacity-80">${escapeHtml(order.notes)}</div>` : ""}
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
@@ -2834,6 +3193,7 @@
       if (!activeCommander) return;
       const safePayload = {
         exportedAt: new Date().toISOString(),
+        brand: "TEAM BRAZEL GALORE V1 // TEAM BRAZIL",
         commanderName: activeCommander.name,
         commanderPhone: activeCommander.phone,
         theme: activeTheme,
@@ -2919,6 +3279,31 @@
       showToast(t("toastCopied"));
     }
 
+    function buildProfileLikesPayload() {
+      const uid = String(document.getElementById("profileLikesUidInput")?.value || "").trim() || t("msgUnspecified");
+      const count = String(document.getElementById("profileLikesCountSelect")?.value || "100 Likes");
+      const cmdName = activeCommander ? activeCommander.name : t("guestDisplayName");
+
+      return [
+        t("msgProfileLikesHeader"),
+        `${t("msgCommander")}: ${cmdName}`,
+        `${t("msgProfileUid")}: ${uid}`,
+        `${t("msgProfileLikesCount")}: ${count}`
+      ].join("\n");
+    }
+
+    function updateProfileLikesPreview() {
+      const box = document.getElementById("profileLikesPreviewBox");
+      if (box) {
+        box.textContent = buildProfileLikesPayload();
+      }
+    }
+
+    function dispatchProfileLikesToBot() {
+      showToast(t("toastProfileLikesLocked"));
+      return;
+    }
+
     function recoverSafeState() {
       closeDrawer();
       closeVipModal();
@@ -2960,6 +3345,11 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
+        const channelLink = document.getElementById("teamBrazilChannelLink");
+        if (channelLink) channelLink.href = TEAM_BRAZIL_CHANNEL_URL;
+        const mainChannelLink = document.getElementById("mainScreenChannelLink");
+        if (mainChannelLink) mainChannelLink.href = TEAM_BRAZIL_CHANNEL_URL;
+
         const savedLang = safeStorageRead(STORAGE_KEYS.LANG, "ar");
         activeLang = savedLang === "en" ? "en" : "ar";
 
@@ -2980,6 +3370,8 @@
         if (tutorialAlreadySeen) {
           dismissSplash(false);
         }
+
+        updateProfileLikesPreview();
 
         setInterval(() => {
           if (activeCommander) updateQuotaDisplay();
