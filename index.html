@@ -151,6 +151,116 @@
       50% { transform: translateY(-5px); }
     }
 
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) skew(0deg) scale(1); }
+      8% { transform: translate(-6px, 4px) skew(-2deg) scale(1.01); }
+      16% { transform: translate(7px, -4px) skew(2.2deg) scale(0.99); }
+      24% { transform: translate(-8px, -3px) skew(-1.4deg); }
+      32% { transform: translate(6px, 5px) skew(1.8deg) scale(1.015); }
+      40% { transform: translate(-5px, 3px) skew(-2.1deg); }
+      48% { transform: translate(8px, -5px) skew(1.3deg); }
+      56% { transform: translate(-7px, 4px) skew(-1.7deg) scale(0.985); }
+      64% { transform: translate(5px, -3px) skew(2deg); }
+      72% { transform: translate(-6px, -4px) skew(-1.2deg); }
+      84% { transform: translate(4px, 3px) skew(1.5deg); }
+    }
+
+    @keyframes textGlitch {
+      0%, 100% { text-shadow: 4px 0 #ff003c, -4px 0 #00f0ff; transform: translate(0); }
+      20% { text-shadow: -5px 2px #ff003c, 5px -2px #00f0ff; transform: translate(-3px, 1px); }
+      40% { text-shadow: 5px -2px #ff003c, -5px 2px #00f0ff; transform: translate(3px, -1px); }
+      60% { text-shadow: -4px -2px #ff003c, 4px 2px #00f0ff; transform: translate(-2px, 2px); }
+      80% { text-shadow: 6px 1px #ff003c, -6px -1px #00f0ff; transform: translate(4px, -2px); }
+    }
+
+    @keyframes smartSignalCycle {
+      0%, 100% {
+        opacity: 1;
+        filter: blur(0px) contrast(1.15) brightness(1);
+        transform: scale(1) translateY(0);
+      }
+      38% {
+        opacity: 1;
+        filter: blur(0px) contrast(1.1);
+        transform: scale(1);
+      }
+      42% {
+        opacity: 0.15;
+        filter: blur(3px) contrast(2.2) hue-rotate(35deg);
+        transform: scale(0.97) skewX(6deg);
+      }
+      45% {
+        opacity: 0.85;
+        filter: blur(0px);
+        transform: scale(1.02) skewX(-4deg);
+      }
+      48%, 62% {
+        opacity: 0;
+        filter: blur(8px) brightness(2);
+        transform: scale(0.94) translateY(6px);
+      }
+      65% {
+        opacity: 0.7;
+        filter: blur(2px) contrast(1.9);
+        transform: scale(1.03) skewX(5deg);
+      }
+      68% {
+        opacity: 0.1;
+        filter: blur(4px);
+      }
+      72% {
+        opacity: 1;
+        filter: blur(0px) contrast(1.15);
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes redFlashPulse {
+      0%, 100% { opacity: 0.14; }
+      50% { opacity: 0.38; }
+    }
+
+    .glitch-shake-container {
+      animation: screenShake 0.16s infinite linear;
+    }
+
+    .smart-signal-fade {
+      animation: smartSignalCycle 4.6s infinite ease-in-out;
+    }
+
+    .glitch-title {
+      animation: textGlitch 0.14s infinite steps(2, end);
+    }
+
+    .glitch-red-flash {
+      animation: redFlashPulse 0.3s infinite alternate;
+    }
+
+    @keyframes textGlitch {
+      0%, 100% { text-shadow: 3px 0 #ff003c, -3px 0 #00f0ff; transform: translate(0); }
+      20% { text-shadow: -4px 2px #ff003c, 4px -2px #00f0ff; transform: translate(-2px, 1px); }
+      40% { text-shadow: 4px -2px #ff003c, -4px 2px #00f0ff; transform: translate(2px, -1px); }
+      60% { text-shadow: -3px -1px #ff003c, 3px 1px #00f0ff; transform: translate(-1px, 2px); }
+      80% { text-shadow: 5px 1px #ff003c, -5px -1px #00f0ff; transform: translate(3px, -2px); }
+    }
+
+    @keyframes redFlashPulse {
+      0%, 100% { opacity: 0.12; }
+      50% { opacity: 0.34; }
+    }
+
+    .glitch-shake-container {
+      animation: screenShake 0.22s infinite linear;
+    }
+
+    .glitch-title {
+      animation: textGlitch 0.18s infinite steps(2, end);
+    }
+
+    .glitch-red-flash {
+      animation: redFlashPulse 0.35s infinite alternate;
+    }
+
     .metallic-title {
       background: var(--metal-grad);
       background-size: 200% auto;
@@ -402,15 +512,19 @@
 <body data-theme="hacker" class="font-sans antialiased overflow-hidden select-none">
   <!-- Full-Screen Red Security Lockdown Banner & Overlay -->
   <div id="securityLockdownOverlay" role="alertdialog" aria-modal="true" aria-labelledby="lockdownHeading"
-    class="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-6">
-    <!-- Top Red Warning Ribbon -->
-    <div class="fixed top-0 inset-x-0 bg-gradient-to-r from-red-800 via-red-600 to-red-800 text-white py-3 px-4 text-center font-extrabold text-xs sm:text-sm tracking-wide shadow-[0_6px_30px_rgba(220,38,38,0.75)] border-b border-red-300/40">
-      تنبيه أمني عاجل • تم الكشف عن الثغرات وتم وقف النشاط برجاء عدم المحاولة
-    </div>
+    class="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden">
+    <!-- Live TV Static & RGB Glitch Interference Canvas -->
+    <canvas id="glitchStaticCanvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-45 mix-blend-screen z-0"></canvas>
+    <div class="fixed inset-0 bg-red-600/20 pointer-events-none glitch-red-flash z-0"></div>
 
-    <!-- Center Red Lockdown Card -->
-    <div class="max-w-xl w-full rounded-3xl bg-gradient-to-b from-red-950/95 to-black/95 border-2 border-red-500 p-6 sm:p-8 text-center shadow-[0_0_70px_rgba(239,68,68,0.45)] space-y-5">
-      <div class="w-20 h-20 mx-auto rounded-2xl bg-red-600/20 border-2 border-red-500 flex items-center justify-center text-red-400">
+    <!-- Top Red Warning Ribbon -->
+    <div class="fixed top-0 inset-x-0 z-20 bg-gradient-to-r from-red-900 via-red-600 to-red-900 text-white py-3 px-4 text-center font-extrabold text-xs sm:text-sm tracking-wide shadow-[0_6px_30px_rgba(220,38,38,0.85)] border-b border-red-300/40 glitch-title">
+      تحذير نهائي • انهار الاتصال بالسيرفر وتم إغلاق البوابة بالكامل للأبد
+    </div>
+    <!-- Center Red Lockdown Card with Intense Shake & Smart Signal Fade -->
+    <div id="smartSignalCard" class="relative z-10 smart-signal-fade max-w-xl w-full">
+      <div class="glitch-shake-container rounded-3xl bg-gradient-to-b from-red-950/95 to-black/95 border-2 border-red-500 p-6 sm:p-8 text-center shadow-[0_0_90px_rgba(239,68,68,0.65)] space-y-5">
+      <div class="w-20 h-20 mx-auto rounded-2xl bg-red-600/25 border-2 border-red-500 flex items-center justify-center text-red-400 shadow-[0_0_30px_rgba(239,68,68,0.6)]">
         <svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
           <line x1="12" y1="8" x2="12" y2="12" />
@@ -418,98 +532,24 @@
         </svg>
       </div>
 
-      <div class="inline-block font-mono text-xs font-extrabold px-3.5 py-1 rounded-full bg-red-600/30 border border-red-400/50 text-red-200 tracking-widest">
-        SECURITY LOCKDOWN // ACCESS SUSPENDED
+      <div class="inline-block font-mono text-xs font-extrabold px-3.5 py-1 rounded-full bg-red-600/35 border border-red-400/60 text-red-200 tracking-widest">
+        CRITICAL BREACH // SERVER ERASED (404)
       </div>
 
-      <h1 id="lockdownHeading" class="text-xl sm:text-2xl font-black text-red-100 leading-relaxed">
-        تم الكشف عن الثغرات وتم وقف النشاط برجاء عدم المحاولة
+      <h1 id="lockdownHeading" class="glitch-title text-xl sm:text-2xl font-black text-red-100 leading-relaxed">
+        انتهى الأمر... السيرفر لم يعد موجوداً، تم رصد محاولات الاختراق وتدمير الجلسة بالكامل
       </h1>
 
-      <div class="rounded-2xl bg-red-600 text-white font-extrabold text-xs sm:text-sm py-3 px-4 shadow-lg border border-red-300/40">
-        تم إغلاق النظام بالكامل وإيقاف جميع الطلبات والاتصالات لحين تأمين السيرفر
+      <div id="lockdownSubBanner" class="rounded-2xl bg-red-600 text-white font-extrabold text-xs sm:text-sm py-3 px-4 shadow-lg border border-red-300/40 leading-relaxed">
+        كل الأبواب أُغلقت نهائياً — لا تحاول إعادة الاتصال، لقد تم مسح المسار من الخوادم للأبد
       </div>
 
-      <p dir="ltr" class="font-mono text-[11px] sm:text-xs text-red-300/80">
-        VULNERABILITIES DETECTED — ALL ACTIVITY HAS BEEN SUSPENDED. DO NOT ATTEMPT ACCESS.
-      </p>
-    </div>
-
-    <!-- Bottom Red Warning Ribbon -->
-    <div class="fixed bottom-0 inset-x-0 bg-gradient-to-r from-red-800 via-red-600 to-red-800 text-white py-2.5 px-4 text-center font-mono font-extrabold text-[11px] sm:text-xs tracking-wider border-t border-red-300/40">
-      SYSTEM LOCKED • TEAM BRAZEL GALORE V1 // TEAM BRAZIL
-    </div>
-  </div>
-
-  <!-- Interactive Multi-Theme Canvas, Ambient Vignette & Scanlines -->
-  <canvas id="bgCanvas"></canvas>
-  <div class="ambient-vignette"></div>
-  <div class="crt-scanlines"></div>
-
-  <!-- Collapsible Side Drawer Backdrop & Panel -->
-  <div id="drawerBackdrop" onclick="closeDrawer()"></div>
-  <aside id="drawerPanel" aria-label="Drawer Navigation and Theme Switcher" class="p-5 sm:p-6 flex flex-col justify-between custom-scroll">
-    <div class="space-y-6">
-      <div class="flex items-center justify-between pb-4 border-b border-white/15">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center theme-accent-text">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </div>
-          <div>
-            <h2 data-i18n="drawerTitle" class="font-mono text-base sm:text-lg font-extrabold metallic-title">TEAM BRAZEL GALORE V1</h2>
-            <p data-i18n="drawerSubtitle" class="text-[11px] theme-muted-text">قائمة الأحياء والثيمات والتحكم</p>
-          </div>
-        </div>
-
-        <button type="button" onclick="closeDrawer()" data-i18n-aria="closeDrawerAria" aria-label="إغلاق القائمة"
-          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center transition active:scale-95 cursor-pointer">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Language Selector Inside Drawer -->
-      <div>
-        <div class="flex items-center justify-between mb-2.5">
-          <span data-i18n="langSectionLabel" class="text-xs font-extrabold">لغة النظام والاتجاه</span>
-          <span id="drawerLangBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/10 border border-white/20 theme-accent-text">AR / RTL</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="langBtn_ar" onclick="selectLanguage('ar')"
-            class="py-2.5 px-3 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-white/10 border-white/20">
-            العربية (RTL)
-          </button>
-          <button type="button" id="langBtn_en" onclick="selectLanguage('en')"
-            class="py-2.5 px-3 rounded-xl border text-xs font-extrabold font-mono transition cursor-pointer bg-white/5 border-white/15">
-            English (LTR)
-          </button>
-        </div>
-      </div>
-
-      <!-- Three Switchable Themes -->
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <span data-i18n="themesSectionLabel" class="text-xs font-extrabold">ثيمات الواجهة واللوحة التفاعلية</span>
-          <span id="drawerThemeTag" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/10 border border-white/20">HACKER GRID</span>
-        </div>
-
-        <div class="space-y-2.5">
-          <button type="button" id="themeBtn_hacker" onclick="selectTheme('hacker')"
-            class="w-full text-start p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 bg-white/15 border-emerald-400/65 hover:border-emerald-400 cursor-pointer">
-            <div class="flex items-center gap-3">
-              <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center text-emerald-300 shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="4 17 10 11 4 5" />
-                  <line x1="12" y1="19" x2="20" y2="19" />
-                </svg>
-              </span>
-              <div>
-                <div data-i18n="themeHackerTitle" class="text-sm font-extrabold">أحياء الهكر</div>
-                <div data-i18n="themeHackerDesc" class
+      <div class="pt-1">
+        <a href="https://whatsapp.com/channel/0029VbBnLG6DTk"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg border border-emerald-300/40 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y
